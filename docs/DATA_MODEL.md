@@ -129,6 +129,8 @@ erDiagram
 | enabled    | boolean | 匿名の使用統計を送るか |
 | decidedAt  | string  | 決めた時刻（ISO8601）  |
 
+`enabled` が true から変わると、background が GA4 のキー（「ストレージキー一覧」）をすべて消す（詳細は [ANALYTICS.md](./ANALYTICS.md) の「オプトイン管理」）
+
 ### SiteEntry（保存する 1 項目）
 
 `sites` はサイトキーをキーにした `Record<SiteKey, SiteEntry>`。追跡の情報（TrackedSite）に、サイトごとの規則と YouTube の設定を足したもの。
