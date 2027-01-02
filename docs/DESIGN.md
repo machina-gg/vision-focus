@@ -230,6 +230,10 @@ manifest の定義は `wxt.config.ts`（`permissions` / `host_permissions`）。
 - chrome.storage.local を使用（同期不要）
 - パスワード等の機密情報は扱わない設計
 
+### 依存の脆弱性検査
+
+CI の `audit-high`（`pnpm audit --audit-level high`）からは、`wxt` → `linkedom` → `htmlparser2` の経路で入る `domutils` 3 系の high の脆弱性だけを、`package.json` の `pnpm.auditConfig.ignoreGhsas` で除外している。脆弱な関数は外部から受け取った HTML や RSS を渡したときに問題になるもので、この経路ではこのリポジトリの HTML を `Parser` で読むだけなので呼ばれない。`linkedom` が修正版の `domutils` を受け取る版を出したら除外を消す（https://github.com/machina-gg/vision-focus/issues/702 ）。
+
 ## 8. パフォーマンス最適化
 
 目標値は [PRD.md](./PRD.md) の非機能要件を参照。
