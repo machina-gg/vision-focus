@@ -6,7 +6,7 @@ chrome.storage に保存するデータ構造の設計。
 
 - **設定と事実を分ける。** 何を追跡し、どうブロックするかは `sites`（サイトごと）と `settings`（全体）に置く。いつ・どのサイトで・何が起きたかは `activity` にだけ置く
 - **画面に出す数値はすべて導出する。** 浪費時間・ランキング・グラフ・レポート・時間制限の今日の使用量は `src/lib/activityStats.ts` が `activity` と `sites` から求める。画面やハンドラで集計しない
-- **保存項目を書くのは background だけ。** `settings` / `sites` / `activity` / `vision` / スタイルの画像は、background のサービス（`src/lib/settingsService.ts` / `siteService.ts` / `activityService.ts`）が各自の待ち行列で書く。画面はメッセージで依頼し、保存値は購読（`useStorageItem`）で読む。例外は画面が書く `supportPrompt` と、`src/lib/analytics.ts` が持つ GA4 のキーだけ（書き込みの直列化を 1 箇所で保つため）
+- **保存項目を書くのは background だけ。** `settings` / `sites` / `activity` / `notifiedSites` / `vision` / スタイルの画像は、background のサービス（`src/lib/settingsService.ts` / `siteService.ts` / `activityService.ts`）が各自の待ち行列で書く。画面はメッセージで依頼し、保存値は購読（`useStorageItem`）で読む。例外は画面が書く `supportPrompt` と、`src/lib/analytics.ts` が持つ GA4 のキーだけ（書き込みの直列化を 1 箇所で保つため）
 - **この規則は lint が守る。** `eslint.config.mjs` の `no-restricted-syntax` / `no-restricted-imports` が、サービス以外からの保存項目・`@wxt-dev/storage`・`chrome.storage.local` への書き込みを禁じる（例外のファイルと対象は同ファイルの定数）
 
 ## ストレージキー一覧
