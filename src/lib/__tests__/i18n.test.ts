@@ -57,10 +57,10 @@ describe('i18n utilities', () => {
 
   describe('getMessage', () => {
     it('chrome.i18n.getMessage の戻り値をそのまま返す', () => {
-      mockChromeI18n.getMessage.mockReturnValue('Site Blocked');
-      expect(getMessage('siteBlocked')).toBe('Site Blocked');
+      mockChromeI18n.getMessage.mockReturnValue('Blocked Sites');
+      expect(getMessage('blockedSites')).toBe('Blocked Sites');
       expect(mockChromeI18n.getMessage).toHaveBeenCalledWith(
-        'siteBlocked',
+        'blockedSites',
         undefined
       );
     });
@@ -98,12 +98,12 @@ describe('i18n utilities', () => {
       mockChromeI18n.getMessage.mockImplementation(() => {
         throw new Error('Not available');
       });
-      expect(getMessage('siteBlocked')).toBe('siteBlocked');
+      expect(getMessage('blockedSites')).toBe('blockedSites');
     });
 
     it('chrome が無い環境でもキー名を返す', () => {
       global.chrome = undefined as unknown as typeof chrome;
-      expect(getMessage('siteBlocked')).toBe('siteBlocked');
+      expect(getMessage('blockedSites')).toBe('blockedSites');
     });
   });
 });

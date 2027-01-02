@@ -7,10 +7,6 @@
     "message": "気が散るサイトをブロックし、時間を追跡して、目標に集中しましょう",
     "description": "拡張機能の説明"
   },
-  "siteBlocked": {
-    "message": "サイトをブロックしました",
-    "description": "ブロックページのタイトル"
-  },
   "siteBlockedMessage": {
     "message": "$DOMAIN$ はブロックリストに登録されています",
     "description": "ブロックページのメッセージ",
@@ -49,18 +45,6 @@
     "message": "よくブロックしたサイト",
     "description": "ブロック回数ランキング見出し"
   },
-  "rememberGoal": {
-    "message": "あなたの目標を思い出してください",
-    "description": "目標リマインダーの見出し"
-  },
-  "goBack": {
-    "message": "戻る",
-    "description": "戻るボタンテキスト"
-  },
-  "goToDashboard": {
-    "message": "ダッシュボードへ",
-    "description": "ダッシュボードへ移動するボタンテキスト"
-  },
   "cancel": {
     "message": "キャンセル",
     "description": "キャンセルボタンテキスト"
@@ -92,10 +76,6 @@
   "help": {
     "message": "ヘルプ",
     "description": "ヘルプボタンのラベル"
-  },
-  "general": {
-    "message": "一般",
-    "description": "一般設定タブ"
   },
   "styles": {
     "message": "カスタマイズ",
@@ -187,57 +167,13 @@
     "message": "有効な曜日",
     "description": "有効な曜日ラベル"
   },
-  "recentActivity": {
-    "message": "最近のアクティビティ",
-    "description": "分析見出し"
-  },
-  "noActivity": {
-    "message": "まだアクティビティが記録されていません。ブラウジングを開始すると統計が表示されます。",
-    "description": "空の分析メッセージ"
-  },
   "today": {
     "message": "今日",
     "description": "今日ラベル"
   },
-  "waste": {
-    "message": "浪費",
-    "description": "浪費時間ラベル"
-  },
-  "invest": {
-    "message": "投資",
-    "description": "投資時間ラベル"
-  },
-  "blocked": {
-    "message": "ブロック",
-    "description": "ブロック数ラベル"
-  },
-  "blocks": {
-    "message": "$COUNT$ 回ブロック",
-    "description": "ブロック数表示",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
   "todaysSummary": {
     "message": "今日のサマリー",
     "description": "ポップアップサマリー見出し"
-  },
-  "quickBlock": {
-    "message": "クイックブロック",
-    "description": "クイックブロックボタン見出し"
-  },
-  "blockThisSite": {
-    "message": "$DOMAIN$ をブロック",
-    "description": "クイックブロックボタンテキスト",
-    "placeholders": {
-      "domain": {
-        "content": "$1",
-        "example": "twitter.com"
-      }
-    }
   },
   "settingsTitle": {
     "message": "ダッシュボード",
@@ -247,23 +183,9 @@
     "message": "変更を保存",
     "description": "変更保存ボタン"
   },
-  "addedOn": {
-    "message": "$DATE$ に追加",
-    "description": "追加日テキスト",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "2026/1/19"
-      }
-    }
-  },
   "editSchedule": {
     "message": "スケジュールを編集",
     "description": "スケジュール編集モーダルタイトル"
-  },
-  "noSiteToBlock": {
-    "message": "ブロックするサイトがありません",
-    "description": "ブロック可能なサイトがない"
   },
   "enterGoalPlaceholder": {
     "message": "目標を入力してください...",
@@ -276,10 +198,6 @@
   "yourGoal": {
     "message": "あなたの目標",
     "description": "目標入力ラベル"
-  },
-  "goalDescription": {
-    "message": "この目標は新しいタブページとブロックページに表示され、目的を思い出させてくれます。",
-    "description": "目標設定の説明"
   },
   "goalPlaceholder": {
     "message": "例: 今月中にSaaSプロダクトをリリースする",
@@ -337,10 +255,6 @@
     "message": "未保存の変更があります",
     "description": "未保存の変更があることを知らせるテキスト"
   },
-  "learnMore": {
-    "message": "詳細を見る",
-    "description": "詳細リンク"
-  },
   "remove": {
     "message": "削除",
     "description": "削除ボタンテキスト"
@@ -385,41 +299,9 @@
     "message": "フォントカスタマイズ",
     "description": "フォントカスタマイズセクションタイトル"
   },
-  "addGoal": {
-    "message": "目標を追加",
-    "description": "目標追加ボタン"
-  },
-  "editGoal": {
-    "message": "目標を編集",
-    "description": "目標編集モーダルタイトル"
-  },
-  "goalText": {
-    "message": "目標テキスト",
-    "description": "目標テキスト入力ラベル"
-  },
-  "goalTextPlaceholder": {
-    "message": "今日の主な目標は？",
-    "description": "目標テキストプレースホルダー"
-  },
-  "previewText": {
-    "message": "プレビュー",
-    "description": "プレビューテキスト"
-  },
-  "noGoals": {
-    "message": "目標がありません。目標を追加して始めましょう。",
-    "description": "空の目標メッセージ"
-  },
-  "multipleGoals": {
-    "message": "複数の目標",
-    "description": "複数の目標セクションタイトル"
-  },
   "wasteTime": {
     "message": "浪費時間",
     "description": "浪費時間ラベル"
-  },
-  "investTime": {
-    "message": "投資時間",
-    "description": "投資時間ラベル"
   },
   "blockedCount": {
     "message": "ブロック",
@@ -432,22 +314,6 @@
   "noData": {
     "message": "データがありません",
     "description": "データなしメッセージ"
-  },
-  "lineChart": {
-    "message": "折れ線グラフ",
-    "description": "折れ線グラフラベル"
-  },
-  "barChart": {
-    "message": "棒グラフ",
-    "description": "棒グラフラベル"
-  },
-  "pieChart": {
-    "message": "円グラフ",
-    "description": "円グラフラベル"
-  },
-  "neutral": {
-    "message": "中立",
-    "description": "中立カテゴリラベル"
   },
   "weeklyReport": {
     "message": "週次レポート",
@@ -493,49 +359,17 @@
     "message": "安定",
     "description": "安定トレンドラベル"
   },
-  "clickForDetails": {
-    "message": "クリックして詳細を表示",
-    "description": "詳細表示ヒント"
-  },
-  "productivityImproving": {
-    "message": "生産性が向上しています！",
-    "description": "生産性向上メッセージ"
-  },
-  "productivityDeclining": {
-    "message": "生産性が低下しています",
-    "description": "生産性低下メッセージ"
-  },
-  "productivityStable": {
-    "message": "生産性は安定しています",
-    "description": "生産性安定メッセージ"
-  },
   "topWasteSites": {
     "message": "浪費サイトトップ",
     "description": "浪費サイトトップ見出し"
-  },
-  "topInvestSites": {
-    "message": "投資サイトトップ",
-    "description": "投資サイトトップ見出し"
   },
   "previousPeriodComparison": {
     "message": "前期比",
     "description": "前期比較ラベル"
   },
-  "wasteTimeReduction": {
-    "message": "浪費時間削減",
-    "description": "浪費時間削減ラベル"
-  },
-  "wasteTimeIncrease": {
-    "message": "浪費時間増加",
-    "description": "浪費時間増加ラベル"
-  },
   "noComparisonData": {
     "message": "比較データなし",
     "description": "比較データなしメッセージ"
-  },
-  "dailyBlockCount": {
-    "message": "日別ブロック数",
-    "description": "日別ブロック数チャートタイトル"
   },
   "weeklyTrend": {
     "message": "週次トレンド",
@@ -544,10 +378,6 @@
   "dailyBreakdown": {
     "message": "日別内訳",
     "description": "日別内訳チャートタイトル"
-  },
-  "weeklyBreakdown": {
-    "message": "週別内訳",
-    "description": "週別内訳チャートタイトル"
   },
   "reportsSection": {
     "message": "レポート",
@@ -562,10 +392,6 @@
         "example": "1h 5m"
       }
     }
-  },
-  "close": {
-    "message": "閉じる",
-    "description": "閉じるボタン"
   },
   "download": {
     "message": "ダウンロード",
@@ -591,73 +417,9 @@
     "message": "カスタム背景",
     "description": "カスタム背景セクションタイトル"
   },
-  "uploadCustomBackground": {
-    "message": "カスタム背景をアップロード",
-    "description": "カスタム背景アップロードボタン"
-  },
-  "detailedAnalytics": {
-    "message": "詳細分析",
-    "description": "詳細分析セクションタイトル"
-  },
-  "reports": {
-    "message": "レポート",
-    "description": "レポートセクションタイトル"
-  },
-  "noSiteData": {
-    "message": "まだサイトを訪問していません。ブラウジングを開始してデータを記録しましょう。",
-    "description": "サイトデータなしメッセージ"
-  },
-  "searchSites": {
-    "message": "サイトを検索...",
-    "description": "サイト検索プレースホルダー"
-  },
-  "allCategories": {
-    "message": "すべてのカテゴリ",
-    "description": "全カテゴリフィルターオプション"
-  },
-  "site": {
-    "message": "サイト",
-    "description": "サイト列ヘッダー"
-  },
-  "time": {
-    "message": "時間",
-    "description": "時間列ヘッダー"
-  },
-  "category": {
-    "message": "カテゴリ",
-    "description": "カテゴリ列ヘッダー"
-  },
-  "noMatchingSites": {
-    "message": "検索条件に一致するサイトがありません。",
-    "description": "一致するサイトなしメッセージ"
-  },
-  "wasteShort": {
-    "message": "浪",
-    "description": "浪費カテゴリ短縮ラベル"
-  },
-  "investShort": {
-    "message": "投",
-    "description": "投資カテゴリ短縮ラベル"
-  },
-  "neutralShort": {
-    "message": "中",
-    "description": "中立カテゴリ短縮ラベル"
-  },
-  "siteCategoryHelp": {
-    "message": "サイトを浪費（時間の無駄）、投資（生産的）、または中立に分類して生産性を追跡しましょう。",
-    "description": "サイトカテゴリヘルプテキスト"
-  },
   "dashboardPresets": {
     "message": "スタイル",
     "description": "スタイルセクションタイトル"
-  },
-  "saveAsPreset": {
-    "message": "スタイルとして保存",
-    "description": "スタイル保存ボタン"
-  },
-  "savePresetDescription": {
-    "message": "現在のダッシュボード設定（目標、背景、フォント）をスタイルとして保存し、すぐに切り替えられます",
-    "description": "スタイル保存の説明"
   },
   "presetName": {
     "message": "スタイル名",
@@ -676,18 +438,6 @@
         "example": "10"
       }
     }
-  },
-  "noPresets": {
-    "message": "まだスタイルがありません。ダッシュボードを設定してスタイルとして保存してください。",
-    "description": "スタイルなしメッセージ"
-  },
-  "presetsDescription": {
-    "message": "ダッシュボード設定をスタイルとして保存し、異なる設定をすぐに切り替えられます。",
-    "description": "スタイル機能の説明"
-  },
-  "defaultPreset": {
-    "message": "デフォルト",
-    "description": "デフォルトスタイル名"
   },
   "editingPreset": {
     "message": "「$NAME$」を編集中",
@@ -761,18 +511,6 @@
     "message": "スケジュール自体は残り、有効・無効の状態も変わりません。",
     "description": "スタイル削除時にスケジュールが残ることの補足"
   },
-  "defaultSettings": {
-    "message": "デフォルト",
-    "description": "デフォルト設定ボタン"
-  },
-  "editingDefault": {
-    "message": "デフォルト設定を編集中",
-    "description": "デフォルト設定編集中ラベル"
-  },
-  "useDefault": {
-    "message": "デフォルトに戻す",
-    "description": "デフォルトに戻すボタン"
-  },
   "trackedSitesTitle": {
     "message": "サイト追跡",
     "description": "追跡サイトのセクションタイトル"
@@ -780,14 +518,6 @@
   "trackedSitesDescription": {
     "message": "ブロック中・解除済みサイトの状況を追跡します。ブロック中は0分 - それがあなたの成果です！",
     "description": "追跡サイトのセクション説明"
-  },
-  "unblockedSitesTitle": {
-    "message": "ブロック解除したサイトの利用状況",
-    "description": "ブロック解除サイトのセクションタイトル"
-  },
-  "unblockedSitesDescription": {
-    "message": "ブロックリストから削除したサイトです。やっぱり時間を使ってしまっていませんか？",
-    "description": "ブロック解除サイトのセクション説明"
   },
   "statusBlocked": {
     "message": "ブロック中",
@@ -813,37 +543,13 @@
     "message": "ブロック開始",
     "description": "ブロック開始日ラベル"
   },
-  "timeSaved": {
-    "message": "節約した時間",
-    "description": "ブロック中サイトの節約時間ラベル"
-  },
-  "timeSavedTooltip": {
-    "message": "ブロック中にアクセスを試みた回数 × 平均滞在時間（5分）で算出",
-    "description": "節約した時間の算出方法の説明ツールチップ"
-  },
-  "noUnblockedSites": {
-    "message": "ブロック解除したサイトはありません",
-    "description": "ブロック解除サイトなしタイトル"
-  },
-  "noUnblockedSitesDescription": {
-    "message": "集中を維持できています！ブロックリストから削除したサイトはありません。",
-    "description": "ブロック解除サイトなし説明"
-  },
   "unblockedOn": {
     "message": "解除",
     "description": "解除日ラベル"
   },
-  "timeSpentSinceUnblock": {
-    "message": "その後の利用時間",
-    "description": "解除後の利用時間ラベル"
-  },
   "reblock": {
     "message": "再ブロック",
     "description": "再ブロックボタン"
-  },
-  "totalTimeOnUnblockedSites": {
-    "message": "ブロック解除サイトの合計利用時間",
-    "description": "合計利用時間ラベル"
   },
   "totalWasteTime": {
     "message": "浪費時間の合計（直近 $DAYS$ 日）",
@@ -977,17 +683,9 @@
     "message": "サイトを追加して、ブロック状況や利用時間を追跡しましょう。",
     "description": "追跡中サイトなし説明"
   },
-  "wastedTimeSite": {
-    "message": "サイト別浪費時間",
-    "description": "サイト別浪費時間セクションタイトル"
-  },
   "totalWastedTime": {
     "message": "合計浪費時間",
     "description": "合計浪費時間ラベル"
-  },
-  "wastedTimeDescription": {
-    "message": "1日の制限を超えて閲覧した時間（または制限内での閲覧時間）",
-    "description": "浪費時間の説明"
   },
   "trackSitePlaceholder": {
     "message": "example.com",
@@ -1013,14 +711,6 @@
     "message": "解除サイトをエクスポート",
     "description": "解除サイトエクスポートボタン"
   },
-  "exportAll": {
-    "message": "すべてエクスポート",
-    "description": "全データエクスポートボタン"
-  },
-  "noDataToExport": {
-    "message": "エクスポートするデータがありません",
-    "description": "エクスポートするデータがない場合のメッセージ"
-  },
   "helpGettingStarted": {
     "message": "はじめに",
     "description": "ヘルプ開始タイトル"
@@ -1034,7 +724,7 @@
     "description": "ヘルプサイトブロックタイトル"
   },
   "helpBlockSitesDescription": {
-    "message": "ポップアップまたは設定からブロックリストにドメインを追加します。ワイルドカード（*.example.com）を使用すると、すべてのサブドメインをブロックできます。",
+    "message": "ポップアップまたは「ブロックリスト」タブでドメインを追加します。example.com を追加すると、すべてのサブドメインもブロックされます。",
     "description": "ヘルプサイトブロック説明"
   },
   "helpSchedules": {
@@ -1066,7 +756,7 @@
     "description": "ヘルプ統計タイトル"
   },
   "helpAnalyticsDescription": {
-    "message": "統計タブでブロック状況を確認できます。最もブロックしたサイトの確認、日次のトレンド追跡、サイトの「浪費」「投資」「中立」カテゴリ分けが可能です。",
+    "message": "「分析」タブでブロック状況を確認できます。よくブロックしたサイト、サイトごとの利用時間、日別の推移がわかります。",
     "description": "ヘルプ統計説明"
   },
   "helpFaq": {
@@ -1082,7 +772,7 @@
     "description": "ヘルプFAQワイルドカード質問"
   },
   "helpFaqWildcardAnswer": {
-    "message": "*.example.com を使用すると、すべてのサブドメイン（news.example.com、blog.example.comなど）をブロックできます。ワイルドカードなしでexample.comを指定すると、メインドメインのみがブロックされます。",
+    "message": "example.com を追加すると、メインドメインとすべてのサブドメイン（news.example.com、blog.example.comなど）がブロックされます。*.example.com と入力しても同じ結果になります。",
     "description": "ヘルプFAQワイルドカード回答"
   },
   "helpFaqPresets": {
@@ -1106,7 +796,7 @@
     "description": "ヘルプFAQパスワード質問"
   },
   "helpFaqPasswordAnswer": {
-    "message": "パスワード保護を有効にすると、ブロック設定の変更（サイトの削除、ブロックルールの無効化）にパスワードが必要になります。衝動的な設定変更を防ぐのに効果的です。設定タブの「ブロック解除の保護」から設定できます。",
+    "message": "パスワード保護を有効にすると、サイトの削除、ブロックの無効化、設定のインポートにパスワードが必要になります。衝動的なブロック解除を防ぐのに効果的です。設定タブの「ブロック解除の保護」から設定できます。",
     "description": "ヘルプFAQパスワード回答"
   },
   "helpFaqBackup": {
@@ -1114,7 +804,7 @@
     "description": "ヘルプFAQバックアップ質問"
   },
   "helpFaqBackupAnswer": {
-    "message": "設定タブの「設定のバックアップ」セクションを使用します。エクスポートでブロックリスト、スケジュール、スタイル、設定をJSONファイルとして保存できます。インポートすると、すべての設定がファイルの内容で上書きされます（ファイルに無いサイトは記録ごと消えます）。",
+    "message": "設定タブの「設定のバックアップ」セクションを使用します。エクスポートでブロックリスト、スケジュール、スタイル、設定をJSONファイルとして保存できます。インポートすると、これらがファイルの内容で上書きされます（ファイルに無いサイトは記録ごと消えます）。",
     "description": "ヘルプFAQバックアップ回答"
   },
   "helpFaqDataStorage": {
@@ -1122,7 +812,7 @@
     "description": "ヘルプFAQデータ保存場所質問"
   },
   "helpFaqDataStorageAnswer": {
-    "message": "すべてのデータ（ブロックリスト、スケジュール、統計、設定）はChromeのストレージにローカル保存されます。外部サーバーには送信されません。匿名使用統計をオプトインした場合のみ、集計された機能使用データがGoogle Analytics経由で共有されます（個人情報は含まれません）。",
+    "message": "すべてのデータ（ブロックリスト、スケジュール、統計、設定）はChromeのストレージにローカル保存されます。匿名使用統計をオプトインした場合のみ、機能の使用データがGoogle Analyticsに送信されます。",
     "description": "ヘルプFAQデータ保存場所回答"
   },
   "helpTroubleshooting": {
@@ -1138,7 +828,7 @@
     "description": "ヘルプトラブルシューティングブロックされない"
   },
   "helpTroubleshootSiteNotBlockedAnswer": {
-    "message": "ブロックリストにドメインが登録され有効になっていることを確認してください。サブドメイン（例：m.example.com）を使用している場合は、ワイルドカード（*.example.com）を追加してください。また、現在の時間帯と曜日にスケジュールが有効か確認してください。",
+    "message": "ブロックリストにドメインが登録され有効になっていることを確認してください。許可サイトに登録したホストと、1日の制限に達していないサイトはブロックされません。また、有効なスケジュールがある場合は、現在の時間帯と曜日が含まれているか確認してください。",
     "description": "ヘルプトラブルシューティングブロックされない回答"
   },
   "helpTroubleshootNewTab": {
@@ -1146,7 +836,7 @@
     "description": "ヘルプトラブルシューティング新しいタブ"
   },
   "helpTroubleshootNewTabAnswer": {
-    "message": "chrome://extensions でVisionFocusが有効になっていることを確認してください。他の拡張機能が新しいタブページを上書きしている可能性があります。他の新しいタブ系の拡張機能を一時的に無効にしてみてください。問題が解決しない場合は、VisionFocusを再インストールしてください。",
+    "message": "chrome://extensions でVisionFocusが有効になっていることを確認してください。他の拡張機能が新しいタブページを上書きしている可能性があります。他の新しいタブ系の拡張機能を一時的に無効にしてみてください。問題が解決しない場合は、設定をエクスポートしてからVisionFocusを再インストールしてください（削除すると保存データは消えます）。",
     "description": "ヘルプトラブルシューティング新しいタブ回答"
   },
   "helpTroubleshootSchedule": {
@@ -1154,7 +844,7 @@
     "description": "ヘルプトラブルシューティングスケジュール"
   },
   "helpTroubleshootScheduleAnswer": {
-    "message": "スケジュールが有効（トグルがオン）であることを確認してください。時間範囲と選択した曜日を確認してください（ローカルタイムゾーンが使用されます）。複数のスケジュールがある場合、競合していないか確認してください。変更は即座に反映され、再起動は不要です。",
+    "message": "スケジュールが有効（トグルがオン）であることを確認してください。時間範囲と選択した曜日を確認してください（ローカルタイムゾーンが使用されます）。変更は即座に反映され、再起動は不要です。",
     "description": "ヘルプトラブルシューティングスケジュール回答"
   },
   "helpTroubleshootSettingsReset": {
@@ -1162,7 +852,7 @@
     "description": "ヘルプトラブルシューティング設定リセット"
   },
   "helpTroubleshootSettingsResetAnswer": {
-    "message": "Chromeが拡張機能のストレージをクリアした場合（例：閲覧データの全削除）、設定がリセットされることがあります。データ損失を防ぐため、定期的に「設定バックアップ」機能でエクスポートしておくことをお勧めします。バックアップファイルがあれば、インポートで復元できます。",
+    "message": "VisionFocusをChromeから削除すると、再インストールしても設定は元に戻りません。設定を失わないよう、定期的に「設定のバックアップ」でエクスポートしておくことをお勧めします。バックアップファイルがあれば、インポートで復元できます。",
     "description": "ヘルプトラブルシューティング設定リセット回答"
   },
   "helpSupport": {
@@ -1172,10 +862,6 @@
   "helpSupportDescription": {
     "message": "お困りですか？お手伝いします",
     "description": "ヘルプサポート説明"
-  },
-  "helpReportIssue": {
-    "message": "GitHubで問題を報告する",
-    "description": "ヘルプ問題報告リンク"
   },
   "helpContactUs": {
     "message": "フィードバックを送る",
@@ -1246,10 +932,6 @@
   "exportLargeWarning": {
     "message": "設定ファイルが大きいです（カスタム背景画像を含む）。ダウンロードに時間がかかる場合があります。",
     "description": "大きなエクスポートファイルの警告"
-  },
-  "exportSuccess": {
-    "message": "設定をエクスポートしました！",
-    "description": "エクスポート成功メッセージ"
   },
   "importSuccess": {
     "message": "設定をインポートしました！",
@@ -1395,16 +1077,6 @@
     "message": "分",
     "description": "分の単位ラベル"
   },
-  "usedTime": {
-    "message": "使用: $TIME$",
-    "description": "使用時間表示",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "15分"
-      }
-    }
-  },
   "resetDaily": {
     "message": "毎日リセット",
     "description": "日次リセット注記"
@@ -1515,10 +1187,6 @@
       }
     }
   },
-  "youtube": {
-    "message": "YouTube",
-    "description": "YouTubeタブ"
-  },
   "youtubeBlockingTitle": {
     "message": "YouTube内ブロック",
     "description": "YouTubeブロックセクションタイトル"
@@ -1575,21 +1243,9 @@
     "message": "ホームページのフィードを非表示にし、検索のみで動画を探せるようにします",
     "description": "ホームフィード非表示の説明"
   },
-  "youtubeTimeLimit": {
-    "message": "時間制限",
-    "description": "YouTube時間制限ラベル"
-  },
-  "youtubeNoTimeLimit": {
-    "message": "制限なし",
-    "description": "YouTube時間制限なしオプション"
-  },
   "youtubeDisabledNote": {
     "message": "これらのオプションを設定するには、上のYouTubeブロックを有効にしてください",
     "description": "YouTubeブロックが無効時の注記"
-  },
-  "youtubePreviewTitle": {
-    "message": "非表示になる要素",
-    "description": "プレビューセクションタイトル"
   },
   "shareToX": {
     "message": "Xでシェア",
@@ -1880,24 +1536,6 @@
   "scheduleBlockingNotice": {
     "message": "スケジュール設定中は、設定された時間帯のみブロックが有効になります。スケジュール対象外の時間帯はブロックされません。",
     "description": "スケジュール設定時に表示される注意書き"
-  },
-  "trackedSites": {
-    "message": "追跡中のサイト",
-    "description": "ブロックリストタブの追跡サイトセクションタイトル"
-  },
-  "trackedSitesCount": {
-    "message": "$COUNT$ サイト追跡中",
-    "description": "追跡中のサイト数",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "youtubeTimeLimitReached": {
-    "message": "YouTube の利用時間制限に達しました。休憩しましょう！",
-    "description": "YouTube の利用時間制限を超えた時に表示されるメッセージ"
   },
   "youtubeHomeFeedHidden": {
     "message": "ホームフィードが隠れています",
