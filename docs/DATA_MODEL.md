@@ -18,6 +18,7 @@ chrome.storage に保存するデータ構造の設計。
 | `local:settings`      | `settings`      | AppSettings        | background（`src/lib/settingsService.ts`） | 全サイトに共通の設定             |
 | `local:sites`         | `sites`         | TrackedSites       | background（`src/lib/siteService.ts`）     | 追跡中のサイトとサイトごとの規則 |
 | `local:activity`      | `activity`      | ActivityLog        | background（`src/lib/activityService.ts`） | 日 × サイトの事実                |
+| `local:notifiedSites` | `notifiedSites` | NotifiedSites      | background（`src/lib/activityService.ts`） | 時間制限の残りを通知済みのサイト |
 | `local:vision`        | `vision`        | VisionSettings     | background（`src/lib/settingsService.ts`） | ダッシュボードの表示設定         |
 | `local:supportPrompt` | `supportPrompt` | SupportPromptState | 画面                                       | 支援誘導の表示状態               |
 
@@ -226,6 +227,16 @@ erDiagram
 | unblocks   | number | 利用者の操作でブロックが効かなくなった回数（トグル OFF・ブロックリストからの削除・YouTube のアクセスブロック OFF） |
 
 書き手は `src/lib/activityService.ts` の `appendActivity` だけ（削除系も同じモジュールの同じ待ち行列を通る）。
+
+### NotifiedSites（時間制限の残りを通知済みのサイト）
+
+`Record<SiteKey, DateKey>`。値は、そのサイトの時間制限の残りを最後に通知したローカル日付。今日の日付ならその日はもう通知しない（background の起動し直しとブラウザの再起動をまたいで、サイトごとに 1 日 1 回にする）。ほかの情報は持たず、設定ファイルにも書き出さない。
+
+- 今日以外の日付の項目は `daily-cleanup` アラームが消す
+- `activity` からサイトの記録を消すとき（追跡の解除・設定の取り込みで登録が無くなったサイト・全記録のリセット）に一緒に消す。使用量も 0 に戻るので、同じ日でも残りが少なくなればもう一度通知する
+- ブロックリストから外すだけなら `activity` と同じく残す
+
+判定と通知は `src/background/notifications.ts`。
 
 ### VisionSettings（ダッシュボード設定）
 

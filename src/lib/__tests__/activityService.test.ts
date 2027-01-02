@@ -51,10 +51,13 @@ vi.mock('~/lib/siteService', () => ({
 import {
   appendActivity,
   clearActivity,
+  markNotified,
   pruneBefore,
+  pruneNotifiedSites,
   purgeSite,
   recordActivity,
-  recordHostActivity
+  recordHostActivity,
+  wasNotifiedOn
 } from '~/lib/activityService';
 import { getRecordableSiteKeys, getTrackedSiteKeys } from '~/lib/siteService';
 import { activityItem } from '~/lib/storage';
@@ -270,6 +273,70 @@ describe('purgeSite', () => {
     expect(await stored()).toEqual({
       '2026-09-26': { 'youtube.com': row(5) }
     });
+  });
+});
+
+describe('通知済みの記憶', () => {
+  it('サイトキーと日付だけを chrome.storage.local に保存する', async () => {
+    await markNotified('x.com', '2026-09-26');
+
+    expect(fakeChrome.localData).toEqual({
+      notifiedSites: { 'x.com': '2026-09-26' }
+    });
+  });
+
+  it('同じサイトの同じ日だけを通知済みとする', async () => {
+    await markNotified('x.com', '2026-09-26');
+
+    expect(await wasNotifiedOn('x.com', '2026-09-26')).toBe(true);
+    expect(await wasNotifiedOn('x.com', '2026-09-27')).toBe(false);
+    expect(await wasNotifiedOn('youtube.com', '2026-09-26')).toBe(false);
+  });
+
+  it('並んで書いても、どちらのサイトも残る（直列化）', async () => {
+    await Promise.all([
+      markNotified('x.com', '2026-09-26'),
+      markNotified('youtube.com', '2026-09-26')
+    ]);
+
+    expect(fakeChrome.localData.notifiedSites).toEqual({
+      'x.com': '2026-09-26',
+      'youtube.com': '2026-09-26'
+    });
+  });
+
+  it('pruneNotifiedSites は指定した日以外の記憶を消す', async () => {
+    fakeChrome.localData.notifiedSites = {
+      'x.com': '2026-09-25',
+      'youtube.com': '2026-09-26'
+    };
+
+    await pruneNotifiedSites('2026-09-26');
+
+    expect(fakeChrome.localData.notifiedSites).toEqual({
+      'youtube.com': '2026-09-26'
+    });
+  });
+
+  it('purgeSite はそのサイトの記憶だけを、活動の行が無くても消す', async () => {
+    fakeChrome.localData.notifiedSites = {
+      'x.com': '2026-09-26',
+      'youtube.com': '2026-09-26'
+    };
+
+    await purgeSite('x.com');
+
+    expect(fakeChrome.localData.notifiedSites).toEqual({
+      'youtube.com': '2026-09-26'
+    });
+  });
+
+  it('clearActivity はすべての記憶を消す', async () => {
+    fakeChrome.localData.notifiedSites = { 'x.com': '2026-09-26' };
+
+    await clearActivity();
+
+    expect(fakeChrome.localData.notifiedSites).toBeUndefined();
   });
 });
 

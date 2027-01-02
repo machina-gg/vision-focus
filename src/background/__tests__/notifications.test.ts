@@ -1,8 +1,26 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
-vi.mock('~/lib/storage', () => ({
-  getSettings: vi.fn()
+const store = vi.hoisted(() => ({
+  notifiedSites: {} as Record<string, string>
 }));
+
+// 読み書きを 1 tick 遅らせないと判定の割り込みが作れず、直列化を外しても検査が落ちない
+vi.mock('~/lib/storage', () => {
+  const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+  return {
+    getSettings: vi.fn(),
+    notifiedSitesItem: {
+      getValue: vi.fn(async () => {
+        await tick();
+        return structuredClone(store.notifiedSites);
+      }),
+      setValue: vi.fn(async (value: Record<string, string>) => {
+        await tick();
+        store.notifiedSites = structuredClone(value);
+      })
+    }
+  };
+});
 
 vi.mock('~/lib/i18n', () => ({
   getMessage: vi.fn((key: string) => key)
@@ -12,11 +30,10 @@ vi.mock('~/lib/chromeApi', () => ({
   isExtensionContextValid: vi.fn(() => true)
 }));
 
-import { getSettings } from '~/lib/storage';
+import { getSettings, notifiedSitesItem } from '~/lib/storage';
 import { isExtensionContextValid } from '~/lib/chromeApi';
 import {
   checkTimeLimitNotification,
-  resetNotificationState,
   clearExpiredNotifications
 } from '../notifications';
 import {
@@ -76,7 +93,7 @@ let harness: ReturnType<typeof setupChrome>;
 beforeEach(() => {
   vi.clearAllMocks();
   harness = setupChrome();
-  resetNotificationState();
+  store.notifiedSites = {};
   vi.mocked(getSettings).mockResolvedValue(settings());
   vi.mocked(isExtensionContextValid).mockReturnValue(true);
 });
@@ -223,16 +240,64 @@ describe('通知アイコン', () => {
 });
 
 describe('通知済み状態の管理', () => {
-  it('resetNotificationState 後は再度通知される', async () => {
-    await checkTimeLimitNotification(status());
-    resetNotificationState();
+  // モジュールを読み直し、メモリだけが消えて保存領域は残る状態にする
+  async function restartBackground() {
+    vi.resetModules();
+    return await import('../notifications');
+  }
+
+  it('background が起動し直しても、同じ日に同じサイトを二重通知しない', async () => {
+    const started = await restartBackground();
+    await started.checkTimeLimitNotification(status());
+    const restarted = await restartBackground();
+    await restarted.checkTimeLimitNotification(status());
+
+    expect(harness.create).toHaveBeenCalledOnce();
+  });
+
+  it('background が起動し直しても、まだ通知していないサイトは通知する', async () => {
+    const started = await restartBackground();
+    await started.checkTimeLimitNotification(status());
+    const restarted = await restartBackground();
+    await restarted.checkTimeLimitNotification(status({ site: 'x.com' }));
+
+    expect(harness.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('続けて判定されても 1 回しか通知しない', async () => {
+    await Promise.all([
+      checkTimeLimitNotification(status()),
+      checkTimeLimitNotification(status())
+    ]);
+
+    expect(harness.create).toHaveBeenCalledOnce();
+  });
+
+  it('通知を出せなければ通知済みにせず、次の判定で出し直す', async () => {
+    harness.create.mockRejectedValueOnce(new Error('failed'));
+
+    await expect(checkTimeLimitNotification(status())).rejects.toThrow();
     await checkTimeLimitNotification(status());
 
     expect(harness.create).toHaveBeenCalledTimes(2);
   });
 
+  it('通知済みにする書き込みが失敗しても投げない', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    vi.mocked(notifiedSitesItem.setValue).mockRejectedValueOnce(
+      new Error('storage full')
+    );
+
+    await expect(checkTimeLimitNotification(status())).resolves.toBeUndefined();
+
+    expect(consoleError).toHaveBeenCalledOnce();
+    consoleError.mockRestore();
+  });
+
   it('ローカル時刻の 0 時を過ぎると再度通知される', async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['Date'] });
     // UTC の日付で区切ると、UTC より東のタイムゾーンではこの 2 時刻が同じ日になり再通知されない
     vi.setSystemTime(new Date(2026, 7, 11, 23, 59));
 
@@ -245,20 +310,16 @@ describe('通知済み状態の管理', () => {
     expect(harness.create).toHaveBeenCalledTimes(2);
   });
 
-  it('clearExpiredNotifications は期限切れの記録のみ削除する', async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 7, 11, 10, 0));
+  it('clearExpiredNotifications は今日の記憶だけを残す', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 7, 12, 0, 1));
+    store.notifiedSites = {
+      'example.com': '2026-08-11',
+      'x.com': '2026-08-12'
+    };
 
-    await checkTimeLimitNotification(status());
-    expect(harness.create).toHaveBeenCalledOnce();
+    await clearExpiredNotifications();
 
-    clearExpiredNotifications();
-    await checkTimeLimitNotification(status());
-    expect(harness.create).toHaveBeenCalledOnce();
-
-    vi.setSystemTime(new Date(2026, 7, 13, 10, 0));
-    clearExpiredNotifications();
-    await checkTimeLimitNotification(status());
-    expect(harness.create).toHaveBeenCalledTimes(2);
+    expect(store.notifiedSites).toEqual({ 'x.com': '2026-08-12' });
   });
 });

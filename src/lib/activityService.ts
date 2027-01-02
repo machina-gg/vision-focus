@@ -1,7 +1,7 @@
 // 書き込みはモジュール内の待ち行列で直列化する。background 以外から呼ぶと直列化が効かず加算が消える
 
 import { createSerialQueue } from '~/lib/serialQueue';
-import { activityItem } from '~/lib/storage';
+import { activityItem, notifiedSitesItem } from '~/lib/storage';
 import { getRecordableSiteKeys, getTrackedSiteKeys } from '~/lib/siteService';
 import { resolveSiteKey } from '~/lib/siteKey';
 import { objectOrFallback } from '~/lib/storedValue';
@@ -13,12 +13,23 @@ import type {
   DateKey
 } from '~/types/activity';
 import type { SiteKey } from '~/types/site';
-import { DEFAULT_ACTIVITY } from '~/types/storage';
+import {
+  DEFAULT_ACTIVITY,
+  DEFAULT_NOTIFIED_SITES,
+  type NotifiedSites
+} from '~/types/storage';
 
 const enqueue = createSerialQueue();
 
 async function readLog(): Promise<ActivityLog> {
   return objectOrFallback(await activityItem.getValue(), DEFAULT_ACTIVITY);
+}
+
+async function readNotifiedSites(): Promise<NotifiedSites> {
+  return objectOrFallback(
+    await notifiedSitesItem.getValue(),
+    DEFAULT_NOTIFIED_SITES
+  );
 }
 
 const EMPTY_ACTIVITY: DailySiteActivity = {
@@ -120,7 +131,53 @@ export async function recordHostActivity(
 }
 
 /**
- * サイトの列をすべての日から消す（空になった日の行も消す）
+ * その日に、サイトの時間制限の残りを通知済みか
+ * @param site サイトキー
+ * @param date ローカル日付の日付キー
+ * @returns 通知済みなら true
+ */
+export async function wasNotifiedOn(
+  site: SiteKey,
+  date: DateKey
+): Promise<boolean> {
+  return (await readNotifiedSites())[site] === date;
+}
+
+/**
+ * サイトの時間制限の残りを、その日に通知済みにする
+ * @param site サイトキー
+ * @param date ローカル日付の日付キー
+ */
+export async function markNotified(
+  site: SiteKey,
+  date: DateKey
+): Promise<void> {
+  await enqueue(async () => {
+    await notifiedSitesItem.setValue({
+      ...(await readNotifiedSites()),
+      [site]: date
+    });
+  });
+}
+
+/**
+ * date 以外の日の、通知済みの記憶を消す
+ * @param date 残す日（ローカル日付の日付キー）
+ */
+export async function pruneNotifiedSites(date: DateKey): Promise<void> {
+  await enqueue(async () => {
+    const notified = await readNotifiedSites();
+    const next: NotifiedSites = Object.fromEntries(
+      Object.entries(notified).filter(([, notifiedOn]) => notifiedOn === date)
+    );
+    if (Object.keys(next).length !== Object.keys(notified).length) {
+      await notifiedSitesItem.setValue(next);
+    }
+  });
+}
+
+/**
+ * サイトの列をすべての日から消し（空になった日の行も消す）、通知済みの記憶も消す
  * @param site 消すサイトキー
  */
 export async function purgeSite(site: SiteKey): Promise<void> {
@@ -139,6 +196,12 @@ export async function purgeSite(site: SiteKey): Promise<void> {
       if (Object.keys(rest).length > 0) next[date] = rest;
     }
     if (changed) await activityItem.setValue(next);
+
+    const notified = { ...(await readNotifiedSites()) };
+    if (site in notified) {
+      delete notified[site];
+      await notifiedSitesItem.setValue(notified);
+    }
   });
 }
 
@@ -160,9 +223,10 @@ export async function pruneBefore(date: DateKey): Promise<void> {
   });
 }
 
-/** 活動の記録をすべて消す */
+/** 活動の記録と通知済みの記憶をすべて消す */
 export async function clearActivity(): Promise<void> {
   await enqueue(async () => {
     await activityItem.removeValue();
+    await notifiedSitesItem.removeValue();
   });
 }
