@@ -1,6 +1,5 @@
 import type { MessageHandler } from '~/lib/messaging';
 import { updateBlockRules, blockExistingTabs } from '../blocker';
-import { trackEvent } from '~/lib/analytics';
 import { recordActivity } from '~/lib/activityService';
 import { checkUnblockPassword } from '~/lib/settingsService';
 import { setBlockEnabled } from '~/lib/siteService';
@@ -34,25 +33,8 @@ export const toggleBlockHandler: MessageHandler<'toggle-block'> = async ({
   if (enabled) {
     await blockExistingTabs();
   } else if (before.enabled) {
-    await trackUnblockEvent(domain);
     await recordActivity({ kind: 'unblock', site: domain, at: new Date() });
   }
 
   return { success: true };
 };
-
-async function trackUnblockEvent(domain: string): Promise<void> {
-  await trackEvent('block_unblock', {
-    domain_hashed: hashDomain(domain)
-  });
-}
-
-function hashDomain(domain: string): string {
-  let hash = 0;
-  for (let i = 0; i < domain.length; i++) {
-    const char = domain.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(36);
-}

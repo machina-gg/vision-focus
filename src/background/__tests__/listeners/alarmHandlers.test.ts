@@ -34,14 +34,28 @@ import {
   MAX_HISTORY_DAYS_FALLBACK
 } from '~/constants/intervals';
 
+const MS_PER_MINUTE = 60_000;
+
 function setupChrome() {
   let handler: ((alarm: chrome.alarms.Alarm) => Promise<void>) | null = null;
-  const create = vi.fn();
+  const alarms = new Map<string, chrome.alarms.Alarm>();
+  // 実物と同じく、同じ名前で作ると前のアラームを置き換えて待ち時間を最初に戻す
+  const create = vi.fn(
+    async (name: string, info: chrome.alarms.AlarmCreateInfo) => {
+      const delayMinutes = info.delayInMinutes ?? info.periodInMinutes ?? 0;
+      alarms.set(name, {
+        name,
+        scheduledTime: Date.now() + delayMinutes * MS_PER_MINUTE,
+        periodInMinutes: info.periodInMinutes
+      });
+    }
+  );
 
   (globalThis as Record<string, unknown>).chrome = {
     runtime: { id: 'test-extension-id' },
     alarms: {
       create,
+      get: vi.fn(async (name: string) => alarms.get(name)),
       onAlarm: {
         addListener: vi.fn((fn) => {
           handler = fn;
@@ -51,6 +65,7 @@ function setupChrome() {
   };
 
   return {
+    alarms,
     create,
     fire: async (name: string) => {
       if (!handler) throw new Error('リスナーが未登録');
@@ -72,8 +87,8 @@ afterEach(() => {
 });
 
 describe('createAlarms', () => {
-  it('2 種類の定期アラームを作成する', () => {
-    createAlarms();
+  it('アラームが無ければ 2 種類の定期アラームを作成する', async () => {
+    await createAlarms();
 
     expect(harness.create).toHaveBeenCalledWith('daily-cleanup', {
       periodInMinutes: ALARM_DAILY_CLEANUP_MINUTES
@@ -82,6 +97,39 @@ describe('createAlarms', () => {
       periodInMinutes: ALARM_CHECK_SCHEDULE_MINUTES
     });
     expect(harness.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('起動し直すたびに呼ばれても、予定の時刻を先へ延ばさない', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 8, 26, 9, 0));
+    await createAlarms();
+    const scheduled = harness.alarms.get('daily-cleanup')?.scheduledTime;
+
+    for (let i = 0; i < 3; i++) {
+      vi.advanceTimersByTime(ALARM_CHECK_SCHEDULE_MINUTES * MS_PER_MINUTE);
+      await createAlarms();
+    }
+
+    expect(scheduled).toBeDefined();
+    expect(harness.alarms.get('daily-cleanup')?.scheduledTime).toBe(scheduled);
+    expect(harness.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('周期が変わったアラームだけを新しい周期で作り直す', async () => {
+    await createAlarms();
+    harness.alarms.set('daily-cleanup', {
+      name: 'daily-cleanup',
+      scheduledTime: Date.now(),
+      periodInMinutes: ALARM_DAILY_CLEANUP_MINUTES + 1
+    });
+    harness.create.mockClear();
+
+    await createAlarms();
+
+    expect(harness.create).toHaveBeenCalledOnce();
+    expect(harness.create).toHaveBeenCalledWith('daily-cleanup', {
+      periodInMinutes: ALARM_DAILY_CLEANUP_MINUTES
+    });
   });
 });
 

@@ -4,7 +4,7 @@ import { setupLifecycleHandlers } from './listeners/lifecycleHandlers';
 import { setupAlarmHandlers, createAlarms } from './listeners/alarmHandlers';
 import { setupNavigationTracking } from './listeners/navigationTracking';
 
-/** background のリスナーとメッセージハンドラを登録し、定期実行のアラームを作る */
+/** background のリスナーとメッセージハンドラを登録し、定期実行のアラームをそろえる */
 export function initBackground(): void {
   setupSettingsWatcher();
   setupLifecycleHandlers();
@@ -13,5 +13,5 @@ export function initBackground(): void {
 
   registerMessageHandlers();
 
-  createAlarms();
+  void createAlarms();
 }

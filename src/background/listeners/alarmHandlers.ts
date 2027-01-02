@@ -31,12 +31,23 @@ export function setupAlarmHandlers(): void {
   });
 }
 
-/** daily-cleanup と check-schedule のアラームを周期付きで作る */
-export function createAlarms(): void {
-  chrome.alarms.create('daily-cleanup', {
-    periodInMinutes: ALARM_DAILY_CLEANUP_MINUTES
-  });
-  chrome.alarms.create('check-schedule', {
-    periodInMinutes: ALARM_CHECK_SCHEDULE_MINUTES
-  });
+// 同じ名前で作り直すと待ち時間が最初に戻る。background は周期より短い間隔で起動し直すので、毎回作ると発火しなくなる
+async function ensureAlarm(
+  name: string,
+  periodInMinutes: number
+): Promise<void> {
+  const existing = await chrome.alarms.get(name);
+  if (existing?.periodInMinutes === periodInMinutes) return;
+  await chrome.alarms.create(name, { periodInMinutes });
+}
+
+/**
+ * daily-cleanup と check-schedule のアラームを、無いときか周期が変わったときだけ作る（すでにある予定は動かさない）
+ * @returns 両方のアラームがそろったら解決する
+ */
+export async function createAlarms(): Promise<void> {
+  await Promise.all([
+    ensureAlarm('daily-cleanup', ALARM_DAILY_CLEANUP_MINUTES),
+    ensureAlarm('check-schedule', ALARM_CHECK_SCHEDULE_MINUTES)
+  ]);
 }
