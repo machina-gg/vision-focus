@@ -1,36 +1,28 @@
 import { getSettings } from '~/lib/storage';
 import type { SiteBlockStatus } from '~/lib/blockService';
+import {
+  markNotified,
+  pruneNotifiedSites,
+  wasNotifiedOn
+} from '~/lib/activityService';
+import { createSerialQueue } from '~/lib/serialQueue';
 import { toDateKey } from '~/lib/time';
 import { getMessage } from '~/lib/i18n';
 import { isExtensionContextValid } from '~/lib/chromeApi';
 
 const SECONDS_PER_MINUTE = 60;
 
-const notifiedDomains = new Map<string, string>();
+// 判定から記録までを 1 件ずつ通す。並んで走ると、記録の前に次の判定が通って 2 回出る
+const enqueue = createSerialQueue();
 
 // 時間制限の使用量と同じローカル日付で区切る（ずれると通知が出ない・同じ日に 2 回出る）
 function getResetKey(): string {
   return toDateKey(new Date());
 }
 
-function hasBeenNotified(domain: string): boolean {
-  const notifiedKey = notifiedDomains.get(domain);
-  return notifiedKey === getResetKey();
-}
-
-function markAsNotified(domain: string): void {
-  notifiedDomains.set(domain, getResetKey());
-}
-
-/** 今日より前に通知済みにしたドメインの記憶を消す */
-export function clearExpiredNotifications(): void {
-  const dailyKey = getResetKey();
-
-  for (const [domain, resetKey] of notifiedDomains.entries()) {
-    if (resetKey !== dailyKey) {
-      notifiedDomains.delete(domain);
-    }
-  }
+/** 今日より前に通知済みにしたサイトの記憶を消す */
+export async function clearExpiredNotifications(): Promise<void> {
+  await pruneNotifiedSites(getResetKey());
 }
 
 function isNotificationsApiAvailable(): boolean {
@@ -89,19 +81,25 @@ export async function checkTimeLimitNotification(
 
   const settings = await getSettings();
   if (!settings.notifications?.timeLimitEnabled) return;
-  if (hasBeenNotified(site)) return;
 
-  const remainingMinutes = Math.ceil(remainingSeconds / SECONDS_PER_MINUTE);
-  if (remainingMinutes > settings.notifications.timeLimitMinutes) return;
+  const { timeLimitMinutes } = settings.notifications;
+  const { limitSeconds } = rule.timeLimit;
 
-  const totalMinutes = Math.round(
-    rule.timeLimit.limitSeconds / SECONDS_PER_MINUTE
-  );
-  await showTimeLimitNotification(site, remainingMinutes, totalMinutes);
-  markAsNotified(site);
-}
+  await enqueue(async () => {
+    const today = getResetKey();
+    if (await wasNotifiedOn(site, today)) return;
 
-/** 通知済みにしたドメインの記憶をすべて消す */
-export function resetNotificationState(): void {
-  notifiedDomains.clear();
+    const remainingMinutes = Math.ceil(remainingSeconds / SECONDS_PER_MINUTE);
+    if (remainingMinutes > timeLimitMinutes) return;
+
+    const totalMinutes = Math.round(limitSeconds / SECONDS_PER_MINUTE);
+    await showTimeLimitNotification(site, remainingMinutes, totalMinutes);
+
+    try {
+      await markNotified(site, today);
+    } catch (error) {
+      // 投げると、呼び出し元が続けて行う時間切れのサイトのブロックまで止まる
+      console.error('Failed to mark site as notified', error);
+    }
+  });
 }

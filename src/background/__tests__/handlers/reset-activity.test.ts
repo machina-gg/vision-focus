@@ -17,7 +17,8 @@ vi.mock('~/lib/storage', () => ({
     removeValue: vi.fn(async () => {
       store.activity = undefined;
     })
-  }
+  },
+  notifiedSitesItem: { removeValue: vi.fn() }
 }));
 
 vi.mock('../../blocker', () => ({

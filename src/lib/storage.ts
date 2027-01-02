@@ -4,11 +4,13 @@ import { isStoredObject, objectOrFallback } from './storedValue';
 
 import {
   DEFAULT_ACTIVITY,
+  DEFAULT_NOTIFIED_SITES,
   DEFAULT_SETTINGS,
   DEFAULT_SITES,
   DEFAULT_SUPPORT_PROMPT_STATE,
   DEFAULT_VISION,
   type AppSettings,
+  type NotifiedSites,
   type StorageSchema,
   type SupportPromptState,
   type VisionSettings
@@ -39,6 +41,12 @@ export const sitesItem = extensionStorage.defineItem<TrackedSites>(
 export const activityItem = extensionStorage.defineItem<ActivityLog>(
   'local:activity',
   { fallback: DEFAULT_ACTIVITY }
+);
+
+/** 時間制限の残りを通知済みのサイトの保存項目。書くのは `activityService` だけ */
+export const notifiedSitesItem = extensionStorage.defineItem<NotifiedSites>(
+  'local:notifiedSites',
+  { fallback: DEFAULT_NOTIFIED_SITES }
 );
 
 /** 支援誘導の表示状態の保存項目 */

@@ -22,7 +22,7 @@ export function setupAlarmHandlers(): void {
   chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === 'daily-cleanup') {
       await pruneOldActivity();
-      clearExpiredNotifications();
+      await clearExpiredNotifications();
       await sendDailyActive();
     }
     if (alarm.name === 'check-schedule') {

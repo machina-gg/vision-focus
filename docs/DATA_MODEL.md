@@ -6,7 +6,7 @@ chrome.storage に保存するデータ構造の設計。
 
 - **設定と事実を分ける。** 何を追跡し、どうブロックするかは `sites`（サイトごと）と `settings`（全体）に置く。いつ・どのサイトで・何が起きたかは `activity` にだけ置く
 - **画面に出す数値はすべて導出する。** 浪費時間・ランキング・グラフ・レポート・時間制限の今日の使用量は `src/lib/activityStats.ts` が `activity` と `sites` から求める。画面やハンドラで集計しない
-- **保存項目を書くのは background だけ。** `settings` / `sites` / `activity` / `vision` / スタイルの画像は、background のサービス（`src/lib/settingsService.ts` / `siteService.ts` / `activityService.ts`）が各自の待ち行列で書く。画面はメッセージで依頼し、保存値は購読（`useStorageItem`）で読む。例外は画面が書く `supportPrompt` と、`src/lib/analytics.ts` が持つ GA4 のキーだけ（書き込みの直列化を 1 箇所で保つため）
+- **保存項目を書くのは background だけ。** `settings` / `sites` / `activity` / `notifiedSites` / `vision` / スタイルの画像は、background のサービス（`src/lib/settingsService.ts` / `siteService.ts` / `activityService.ts`）が各自の待ち行列で書く。画面はメッセージで依頼し、保存値は購読（`useStorageItem`）で読む。例外は画面が書く `supportPrompt` と、`src/lib/analytics.ts` が持つ GA4 のキーだけ（書き込みの直列化を 1 箇所で保つため）
 - **この規則は lint が守る。** `eslint.config.mjs` の `no-restricted-syntax` / `no-restricted-imports` が、サービス以外からの保存項目・`@wxt-dev/storage`・`chrome.storage.local` への書き込みを禁じる（例外のファイルと対象は同ファイルの定数）
 
 ## ストレージキー一覧
@@ -18,6 +18,7 @@ chrome.storage に保存するデータ構造の設計。
 | `local:settings`      | `settings`      | AppSettings        | background（`src/lib/settingsService.ts`） | 全サイトに共通の設定             |
 | `local:sites`         | `sites`         | TrackedSites       | background（`src/lib/siteService.ts`）     | 追跡中のサイトとサイトごとの規則 |
 | `local:activity`      | `activity`      | ActivityLog        | background（`src/lib/activityService.ts`） | 日 × サイトの事実                |
+| `local:notifiedSites` | `notifiedSites` | NotifiedSites      | background（`src/lib/activityService.ts`） | 時間制限の残りを通知済みのサイト |
 | `local:vision`        | `vision`        | VisionSettings     | background（`src/lib/settingsService.ts`） | ダッシュボードの表示設定         |
 | `local:supportPrompt` | `supportPrompt` | SupportPromptState | 画面                                       | 支援誘導の表示状態               |
 
@@ -228,6 +229,16 @@ erDiagram
 | unblocks   | number | 利用者の操作でブロックが効かなくなった回数（トグル OFF・ブロックリストからの削除・YouTube のアクセスブロック OFF） |
 
 書き手は `src/lib/activityService.ts` の `appendActivity` だけ（削除系も同じモジュールの同じ待ち行列を通る）。
+
+### NotifiedSites（時間制限の残りを通知済みのサイト）
+
+`Record<SiteKey, DateKey>`。値は、そのサイトの時間制限の残りを最後に通知したローカル日付。今日の日付ならその日はもう通知しない（background の起動し直しとブラウザの再起動をまたいで、サイトごとに 1 日 1 回にする）。ほかの情報は持たず、設定ファイルにも書き出さない。
+
+- 今日以外の日付の項目は `daily-cleanup` アラームが消す
+- `activity` からサイトの記録を消すとき（追跡の解除・設定の取り込みで登録が無くなったサイト・全記録のリセット）に一緒に消す。使用量も 0 に戻るので、同じ日でも残りが少なくなればもう一度通知する
+- ブロックリストから外すだけなら `activity` と同じく残す
+
+判定と通知は `src/background/notifications.ts`。
 
 ### VisionSettings（ダッシュボード設定）
 

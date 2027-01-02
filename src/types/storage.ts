@@ -9,8 +9,8 @@ export {
 } from './vision';
 
 import type { VisionSettings } from './vision';
-import type { ActivityLog } from './activity';
-import type { TrackedSites } from './site';
+import type { ActivityLog, DateKey } from './activity';
+import type { SiteKey, TrackedSites } from './site';
 
 /** ブロックが効く時間帯。有効なスケジュールがあるときは、どれかの時間内だけブロックする */
 export interface Schedule {
@@ -88,6 +88,9 @@ export interface SupportPromptState {
   opened: boolean;
 }
 
+/** サイトキー → 時間制限の残りの通知を最後に出したローカル日付（保存値 notifiedSites の形） */
+export type NotifiedSites = Record<SiteKey, DateKey>;
+
 /** 拡張機能のストレージに保存する主な値の一覧（キー → 値の形） */
 export interface StorageSchema {
   /** アプリ全体の設定 */
@@ -136,3 +139,6 @@ export const DEFAULT_SITES: TrackedSites = {};
 
 /** 共有される既定値。書き手は複製してから書き換える */
 export const DEFAULT_ACTIVITY: ActivityLog = {};
+
+/** 共有される既定値。書き手は複製してから書き換える */
+export const DEFAULT_NOTIFIED_SITES: NotifiedSites = {};
