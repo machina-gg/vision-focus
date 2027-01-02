@@ -57,6 +57,7 @@ VisionFocusは、非AIによる爆速な動作と月額$1.99という競合最�
 | `pnpm test:coverage`   | カバレッジ計測（閾値チェック付き）           |
 | `pnpm test:e2e`        | Playwright で E2E テスト（ヘッドレス）       |
 | `pnpm test:e2e:headed` | E2E をブラウザ表示付きで実行（デバッグ用）   |
+| `pnpm screenshots`     | ビルドしてストア用の画像を撮る（日・英）     |
 
 **コンポーネントテスト:**
 
