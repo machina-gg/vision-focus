@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('~/lib/storage', () => ({
   getSettings: vi.fn()
@@ -195,5 +195,110 @@ describe('送信が失敗したとき', () => {
     await expect(trackEvent('test_event')).resolves.toBeUndefined();
 
     expect(fetch).toHaveBeenCalled();
+  });
+});
+
+// 保存領域の中身を見るため、値を覚える chrome.storage.local に差し替える
+function givenStorage(): Record<string, unknown> {
+  const store: Record<string, unknown> = {};
+  vi.mocked(chrome.storage.local.get).mockImplementation(async () => ({
+    ...store
+  }));
+  vi.mocked(chrome.storage.local.set).mockImplementation(async (items) => {
+    Object.assign(store, items);
+  });
+  return store;
+}
+
+const consentTo = (enabled: boolean) => ({
+  ...DEFAULT_SETTINGS,
+  analyticsOptIn: { enabled, decidedAt: '2024-01-01T00:00:00Z' }
+});
+
+describe('同意していない間（GA の設定はビルドに入っている）', () => {
+  describe.each([
+    ['未決定（項目なし）', { ...DEFAULT_SETTINGS, analyticsOptIn: undefined }],
+    ['未決定（null）', { ...DEFAULT_SETTINGS, analyticsOptIn: null }],
+    ['拒否', consentTo(false)]
+  ])('%s', (_label, settings) => {
+    it.each([
+      ['trackEvent', 'test_event'],
+      ['trackFeatureUse', 'block_add'],
+      ['trackError', 'image_upload_failed'],
+      ['sendDailyActive', '']
+    ] as const)('%s は何も送らず、何も保存しない', async (name, arg) => {
+      const analytics = await importWithGaConfigured();
+      mockIsExtensionContextValid.mockReturnValue(true);
+      mockGetSettings.mockResolvedValue(settings);
+      const store = givenStorage();
+
+      await analytics[name](arg);
+
+      expect(fetch).not.toHaveBeenCalled();
+      expect(store).toEqual({});
+    });
+  });
+});
+
+describe('sendDailyActive の送信は端末の日付で 1 日に 1 回まで', () => {
+  let store: Record<string, unknown>;
+
+  const sentEventNames = () =>
+    vi.mocked(fetch).mock.calls.map(([, init]) => {
+      const body = JSON.parse(String(init?.body)) as {
+        events: { name: string }[];
+      };
+      return body.events.map((event) => event.name).join();
+    });
+
+  beforeEach(() => {
+    // UTC の日付で区切る誤りが見えるよう、UTC と日付がずれるタイムゾーンで確かめる
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-09-26T08:30:00+09:00'));
+    mockIsExtensionContextValid.mockReturnValue(true);
+    mockGetSettings.mockResolvedValue(consentTo(true));
+    store = givenStorage();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('同じ日に何度呼ばれても 1 回だけ送る（UTC の日付が変わっても同じ日）', async () => {
+    const { sendDailyActive } = await importWithGaConfigured();
+
+    await sendDailyActive();
+    vi.setSystemTime(new Date('2026-09-26T09:30:00+09:00'));
+    await sendDailyActive();
+    vi.setSystemTime(new Date('2026-09-26T23:59:00+09:00'));
+    await sendDailyActive();
+
+    expect(sentEventNames()).toEqual(['daily_active']);
+    expect(store['ga_daily_active_date']).toBe('2026-09-26');
+  });
+
+  it('端末の日付が変わったら次の日の分を送る', async () => {
+    const { sendDailyActive } = await importWithGaConfigured();
+    vi.setSystemTime(new Date('2026-09-26T23:30:00+09:00'));
+
+    await sendDailyActive();
+    vi.setSystemTime(new Date('2026-09-27T00:30:00+09:00'));
+    await sendDailyActive();
+
+    expect(sentEventNames()).toEqual(['daily_active', 'daily_active']);
+    expect(store['ga_daily_active_date']).toBe('2026-09-27');
+  });
+
+  it('送信に失敗したら送った日を残さず、同じ日の次の呼び出しで送り直す', async () => {
+    const { sendDailyActive } = await importWithGaConfigured();
+    vi.mocked(fetch).mockRejectedValueOnce(new Error('network'));
+
+    await sendDailyActive();
+    expect(store).not.toHaveProperty('ga_daily_active_date');
+
+    await sendDailyActive();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(store['ga_daily_active_date']).toBe('2026-09-26');
   });
 });

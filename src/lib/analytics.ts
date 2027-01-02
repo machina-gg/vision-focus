@@ -3,6 +3,7 @@
 import { getSettings } from '~/lib/storage';
 import { getUILanguage } from '~/lib/i18n';
 import { isExtensionContextValid } from '~/lib/chromeApi';
+import { toDateKey } from '~/lib/time';
 
 // WXT は WXT_ / VITE_ 接頭辞の環境変数だけをビルド時に埋め込む（.env.example 参照）
 const GA_MEASUREMENT_ID = import.meta.env.WXT_GA_MEASUREMENT_ID ?? '';
@@ -11,6 +12,7 @@ const MP_ENDPOINT = `https://www.google-analytics.com/mp/collect?measurement_id=
 const CLIENT_ID_KEY = 'ga_client_id';
 const SESSION_ID_KEY = 'ga_session_id';
 const SESSION_START_KEY = 'ga_session_start';
+const DAILY_ACTIVE_DATE_KEY = 'ga_daily_active_date';
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
 interface EventParams {
@@ -67,6 +69,33 @@ export async function isAnalyticsEnabled(): Promise<boolean> {
   return settings.analyticsOptIn?.enabled === true;
 }
 
+// 同意を確かめずに送り、失敗すると投げる。呼ぶ前に isAnalyticsEnabled を確かめる
+async function postEvent(name: string, params: EventParams): Promise<void> {
+  const [clientId, sessionId] = await Promise.all([
+    getClientId(),
+    getSessionId()
+  ]);
+
+  const body = {
+    client_id: clientId,
+    events: [
+      {
+        name,
+        params: {
+          session_id: sessionId,
+          engagement_time_msec: '100',
+          ...params
+        }
+      }
+    ]
+  };
+
+  await fetch(MP_ENDPOINT, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+}
+
 /**
  * GA4 にイベントを送る（同意が無ければ送らず、失敗しても投げない）
  * @param name GA4 のイベント名
@@ -80,29 +109,7 @@ export async function trackEvent(
     const enabled = await isAnalyticsEnabled();
     if (!enabled) return;
 
-    const [clientId, sessionId] = await Promise.all([
-      getClientId(),
-      getSessionId()
-    ]);
-
-    const body = {
-      client_id: clientId,
-      events: [
-        {
-          name,
-          params: {
-            session_id: sessionId,
-            engagement_time_msec: '100',
-            ...params
-          }
-        }
-      ]
-    };
-
-    await fetch(MP_ENDPOINT, {
-      method: 'POST',
-      body: JSON.stringify(body)
-    });
+    await postEvent(name, params);
   });
 }
 
@@ -122,7 +129,7 @@ export async function trackError(type: string): Promise<void> {
   await runSilently(() => trackEvent('error', { type }));
 }
 
-/** 拡張機能の版と UI 言語を daily_active イベントとして送る */
+/** 拡張機能の版と UI 言語を daily_active イベントとして、端末のローカル日付で 1 日に 1 回まで送る（送れなかった日は次に呼ばれたときに送り直す） */
 export async function sendDailyActive(): Promise<void> {
   await runSilently(async () => {
     const enabled = await isAnalyticsEnabled();
@@ -132,9 +139,14 @@ export async function sendDailyActive(): Promise<void> {
       return;
     }
 
+    const today = toDateKey(new Date());
+    const stored = await chrome.storage.local.get(DAILY_ACTIVE_DATE_KEY);
+    if (stored[DAILY_ACTIVE_DATE_KEY] === today) return;
+
     const version = chrome.runtime.getManifest().version;
     const language = getUILanguage();
 
-    await trackEvent('daily_active', { version, language });
+    await postEvent('daily_active', { version, language });
+    await chrome.storage.local.set({ [DAILY_ACTIVE_DATE_KEY]: today });
   });
 }

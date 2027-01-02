@@ -29,7 +29,6 @@ import { updateBlockRules, blockExistingTabs } from '../../blocker';
 import { trackEvent } from '~/lib/analytics';
 import { recordActivity } from '~/lib/activityService';
 import { toggleBlockHandler as handler } from '../../handlers/toggle-block';
-import { itemAt } from '~/test/items';
 import type { BlockRule } from '~/types/site';
 import type { MessageError } from '~/types/messages';
 
@@ -120,17 +119,10 @@ describe('toggle-block ハンドラ', () => {
       expect(blockExistingTabs).not.toHaveBeenCalled();
     });
 
-    it('GA4 へはドメインをハッシュ化して送信する（生ドメインを送らない）', async () => {
+    it('解除したことを GA4 へ送らない', async () => {
       await invoke(handler, { domain: 'example.com', enabled: false });
 
-      expect(trackEvent).toHaveBeenCalledWith('block_unblock', {
-        domain_hashed: expect.any(String)
-      });
-
-      const payload = itemAt(vi.mocked(trackEvent).mock.calls, 0)[1] as {
-        domain_hashed: string;
-      };
-      expect(payload.domain_hashed).not.toContain('example.com');
+      expect(trackEvent).not.toHaveBeenCalled();
     });
 
     it('効いていたブロックを外したら 1 回の解除を記録する', async () => {

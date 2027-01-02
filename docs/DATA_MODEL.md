@@ -23,11 +23,11 @@ chrome.storage に保存するデータ構造の設計。
 
 項目定義を通さないもの:
 
-| 領域    | キー                                                  | 持ち主                                                                                                                                                          |
-| ------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| local   | `backgroundImage:<imageId>`                           | 書き手は background（`src/lib/settingsService.ts`）、キーを作るのは `src/lib/storage.ts` の `backgroundImageKey`。スタイルの背景画像 1 枚（「スタイルの画像」） |
-| local   | `ga_client_id` / `ga_session_id` / `ga_session_start` | `src/lib/analytics.ts`（GA4。詳細は [ANALYTICS.md](./ANALYTICS.md)）                                                                                            |
-| session | `lastBlocked`                                         | `src/lib/storage.ts`。ブロック画面の帯に出すホスト名とブロックの理由                                                                                            |
+| 領域    | キー                                                                           | 持ち主                                                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| local   | `backgroundImage:<imageId>`                                                    | 書き手は background（`src/lib/settingsService.ts`）、キーを作るのは `src/lib/storage.ts` の `backgroundImageKey`。スタイルの背景画像 1 枚（「スタイルの画像」） |
+| local   | `ga_client_id` / `ga_session_id` / `ga_session_start` / `ga_daily_active_date` | `src/lib/analytics.ts`（GA4。詳細は [ANALYTICS.md](./ANALYTICS.md)）                                                                                            |
+| session | `lastBlocked`                                                                  | `src/lib/storage.ts`。ブロック画面の帯に出すホスト名とブロックの理由                                                                                            |
 
 ## エンティティ関連図
 

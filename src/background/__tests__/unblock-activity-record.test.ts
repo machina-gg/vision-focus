@@ -35,10 +35,6 @@ vi.mock('../blocker', () => ({
   blockExistingTabs: vi.fn()
 }));
 
-vi.mock('~/lib/analytics', () => ({
-  trackEvent: vi.fn()
-}));
-
 import { toggleBlockHandler } from '../handlers/toggle-block';
 import { removeBlockHandler } from '../handlers/remove-block';
 import { updateYouTubeSettingsHandler } from '../handlers/update-youtube-settings';
