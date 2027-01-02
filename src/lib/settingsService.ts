@@ -3,6 +3,7 @@
 import { storage as extensionStorage } from '@wxt-dev/storage';
 
 import { MAX_PRESETS } from '~/constants/limits';
+import { clearAnalyticsData, hasAnalyticsConsent } from '~/lib/analytics';
 import { hashPassword, isProtectedByPassword } from '~/lib/password';
 import { findOverlappingSchedule } from '~/lib/scheduleOverlap';
 import { createSerialQueue } from '~/lib/serialQueue';
@@ -46,13 +47,17 @@ interface StorageChange<T> {
   result: T;
 }
 
-/** `change` は読み出した値を書き換えず、変更後の値（変更の無い項目は省く）と呼び出し元へ返す結果を返す。画像を消してから、設定・表示設定・足す画像を 1 回の書き込みで書く */
+/** `change` は読み出した値を書き換えず、変更後の値（変更の無い項目は省く）と呼び出し元へ返す結果を返す。画像を消してから、設定・表示設定・足す画像を 1 回の書き込みで書く。計測への同意が変わる書き込みなら、計測用の値も消す */
 async function mutate<T>(
   change: (current: AppSettings, vision: VisionSettings) => StorageChange<T>
 ): Promise<T> {
   return enqueue(async () => {
     const [current, vision] = await Promise.all([getSettings(), getVision()]);
     const next = change(current, vision);
+    const consented = hasAnalyticsConsent(current);
+    const consents = hasAnalyticsConsent(next.settings ?? current);
+    // 取り消したときに消し損ねた値を、新しい同意で使い回さない
+    if (!consented && consents) await clearAnalyticsData();
     // 逆順（書いてから消す）にすると、間で止まったときに持ち主のいない画像が残る
     const removedKeys = (next.removedImageIds ?? []).map(backgroundImageKey);
     if (removedKeys.length > 0) await extensionStorage.removeItems(removedKeys);
@@ -65,6 +70,7 @@ async function mutate<T>(
       }))
     ];
     if (writes.length > 0) await extensionStorage.setItems(writes);
+    if (consented && !consents) await clearAnalyticsData();
     return next.result;
   });
 }
@@ -255,7 +261,7 @@ export async function setUnblockConfirm(
 }
 
 /**
- * 利用状況の送信への同意・拒否を、選んだ時刻とともに保存する
+ * 利用状況の送信への同意・拒否を、選んだ時刻とともに保存する（取り消したら、計測用に端末へ保存した値も消す）
  * @param enabled true = 同意する / false = 拒否する
  * @param decidedAt 選んだ時刻
  */

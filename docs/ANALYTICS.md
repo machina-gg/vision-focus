@@ -130,6 +130,10 @@ Vision Focus では Google Analytics 4 (GA4) の Measurement Protocol を使用�
 - **設定保存先**: `chrome.storage.local` → `settings.analyticsOptIn.enabled`
 - **チェック関数**: `isAnalyticsEnabled()`（`src/lib/analytics.ts`）
 - 未同意 or 環境変数未設定の場合、すべてのイベント送信がスキップされ、クライアントID・セッション・送った日の保存もしない
+- 同意を取り消すと、計測用に端末へ保存した値（クライアントID・セッション・送った日）をすべて消す。もう一度同意すると新しいクライアントIDになり、取り消す前の統計とはつながらない。送信済みの統計は GA4 に残る
+  - 消すのは `src/lib/settingsService.ts` の設定の書き込み口（`mutate`）。同意を変える経路（同意UI・設定のスイッチ）はすべてここを通る。設定の取り込みは同意を変えないので、値も消さない
+  - 消すキーの一覧は `src/lib/analytics.ts` の `STORAGE_KEYS`。計測用のキーはここにだけ足す
+  - イベントは画面と background の両方から送るので、値の読み書きと消去は Web Locks（`navigator.locks`）で 1 つずつ行い、同意はロックの中で確かめる（送信中に取り消されても、消した後に作り直さない）
 
 ---
 
