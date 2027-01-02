@@ -14,6 +14,7 @@ vi.mock('~/lib/chromeApi', () => ({
 
 import { getSettings } from '~/lib/storage';
 import { isExtensionContextValid } from '~/lib/chromeApi';
+import { createSerialQueue } from '~/lib/serialQueue';
 import { DEFAULT_SETTINGS } from '~/types/storage';
 
 const mockGetSettings = vi.mocked(getSettings);
@@ -38,6 +39,12 @@ beforeEach(() => {
     }
   };
 
+  const enqueue = createSerialQueue();
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: (_name: string, task: () => Promise<unknown>) => enqueue(task)
+    }
+  });
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({}));
   vi.stubGlobal('crypto', {
     ...crypto,

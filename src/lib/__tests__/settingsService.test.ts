@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 // @wxt-dev/storage は読み込み時に globalThis.chrome を掴むため、import より前に用意する。
 // get / set を 1 tick 遅らせないと書き込みの割り込みが作れず、直列化を外しても検査が落ちない
@@ -30,8 +30,16 @@ const fakeChrome = vi.hoisted(() => {
     onChanged: { addListener: vi.fn(), removeListener: vi.fn() }
   };
 
+  // analytics.ts は読み込み時に計測 ID を読む
+  vi.stubEnv('WXT_GA_MEASUREMENT_ID', 'test-measurement-id');
+  vi.stubEnv('WXT_GA_API_SECRET', 'test-api-secret');
+
   (globalThis as Record<string, unknown>).chrome = {
-    runtime: { id: 'test-extension' },
+    runtime: {
+      id: 'test-extension',
+      getManifest: () => ({ version: '1.0.0' })
+    },
+    i18n: { getUILanguage: () => 'en' },
     storage: { local: localArea, session: { get: vi.fn(), set: vi.fn() } }
   };
 
@@ -64,7 +72,9 @@ import {
   removePassword,
   setPassword
 } from '~/lib/settingsService';
+import { sendDailyActive, trackEvent } from '~/lib/analytics';
 import { hashPassword } from '~/lib/password';
+import { createSerialQueue } from '~/lib/serialQueue';
 import { createDefaultExportData } from '~/lib/settingsExport';
 import { MAX_PRESETS } from '~/constants/limits';
 import { getSettings, getVision } from '~/lib/storage';
@@ -78,6 +88,16 @@ import {
   type DashboardPreset,
   type Schedule
 } from '~/types/storage';
+
+// jsdom に無い navigator.locks の代わり
+beforeEach(() => {
+  const enqueue = createSerialQueue();
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: (_name: string, task: () => Promise<unknown>) => enqueue(task)
+    }
+  });
+});
 
 const schedule = (id: string): Schedule => ({
   id,
@@ -784,6 +804,104 @@ describe('スタイルの画像', () => {
       expect(storedImageIds()).toHaveLength(1);
       expect(await orphanImageIds()).toEqual([]);
     });
+  });
+});
+
+describe('計測への同意が変わったとき', () => {
+  const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const setConsent = (enabled: boolean) =>
+    setAnalyticsOptIn(enabled, new Date('2026-01-02T03:04:05.000Z'));
+  const measure = () => Promise.all([trackEvent('test'), sendDailyActive()]);
+  const sentClientIds = () =>
+    vi
+      .mocked(fetch)
+      .mock.calls.map(
+        ([, init]) =>
+          (JSON.parse(String(init?.body)) as { client_id: string }).client_id
+      );
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        await tick();
+        return {};
+      })
+    );
+    fakeChrome.reset();
+    givenSettings(DEFAULT_SETTINGS);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('取り消すと、計測で保存した値が 1 つも残らない', async () => {
+    await setConsent(true);
+    await measure();
+    expect(Object.keys(fakeChrome.localData).length).toBeGreaterThan(1);
+
+    await setConsent(false);
+
+    expect(Object.keys(fakeChrome.localData)).toEqual(['settings']);
+  });
+
+  it('取り消すのが送信のどの時点でも、計測で保存した値が残らない', async () => {
+    const TICKS_UNTIL_SENT = 20;
+    for (let delay = 0; delay <= TICKS_UNTIL_SENT; delay++) {
+      await setConsent(true);
+      const measuring = measure();
+      for (let i = 0; i < delay; i++) await tick();
+
+      await Promise.all([measuring, setConsent(false)]);
+
+      expect(
+        Object.keys(fakeChrome.localData),
+        `${delay} tick 後に取り消し`
+      ).toEqual(['settings']);
+    }
+  });
+
+  it('もう一度同意すると、取り消す前とは別の ID で送る', async () => {
+    await setConsent(true);
+    await trackEvent('before');
+    await setConsent(false);
+    await setConsent(true);
+    await trackEvent('after');
+
+    const [before, after] = sentClientIds();
+    expect(before).toBeTruthy();
+    expect(after).toBeTruthy();
+    expect(after).not.toBe(before);
+  });
+
+  it('取り消したときに消せなくても、もう一度同意すると別の ID で送る', async () => {
+    await setConsent(true);
+    await trackEvent('before');
+    const remove = vi
+      .spyOn(chrome.storage.local, 'remove')
+      .mockRejectedValueOnce(new Error('storage unavailable'));
+    await expect(setConsent(false)).rejects.toThrow('storage unavailable');
+    remove.mockRestore();
+
+    await setConsent(true);
+    await trackEvent('after');
+
+    const [before, after] = sentClientIds();
+    expect(after).toBeTruthy();
+    expect(after).not.toBe(before);
+  });
+
+  it('同意したままの書き込み（取り込みなど）では、ID を変えない', async () => {
+    await setConsent(true);
+    await trackEvent('before');
+    await importSettings(importedData([schedule('s1')]));
+    await setConsent(true);
+    await trackEvent('after');
+
+    const [before, after] = sentClientIds();
+    expect(before).toBeTruthy();
+    expect(after).toBe(before);
   });
 });
 
