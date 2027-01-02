@@ -16,7 +16,7 @@
 - 最新ツールはAI多用により動作が重く、かつ高価（$3〜$10/月）
 - 「なぜブロックされているのか」を思い出させる仕組みがない
 
-VisionFocusは、非AIによる爆速な動作と月額$1.99という競合最安クラスの低価格、そして「なぜ今それをしてはいけないのか」を視覚的に訴えかけるビジョン・ダッシュボードにより、ユーザーを強力に目標へ引き戻します。
+VisionFocusは、非AIによる爆速な動作と、全機能を無料で使えること、そして「なぜ今それをしてはいけないのか」を視覚的に訴えかけるビジョン・ダッシュボードにより、ユーザーを強力に目標へ引き戻します。
 
 ## Tech Stack
 
@@ -103,6 +103,7 @@ pnpm test:e2e
 | docs/TEST_CASES.md              | E2Eテストケース          |
 | docs/COMPONENT_TESTING.md       | コンポーネントテスト方針 |
 | docs/ANALYTICS.md               | GA4計測ドキュメント      |
+| docs/STORE_LISTING.md           | ストアの掲載文と申告     |
 | reports/COMPETITIVE_ANALYSIS.md | 競合調査レポート         |
 | GitHub Issues                   | タスク・進捗管理         |
 
